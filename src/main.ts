@@ -59,17 +59,39 @@ function IsActress(dati: unknown): dati is Actress {
 async function getActress(id: number): Promise<Actress | null> {
   try {
     const response = await fetch(`https://freetestapi.com/api/v1/actresses/${id}`)
-    const dati:unknown = await response.json()
-    if(!IsActress(dati)){
+    const dati: unknown = await response.json()
+    if (!IsActress(dati)) {
       throw new Error("Formato errato")
     }
     return dati;
   } catch (error) {
-    if (error instanceof Error){
+    if (error instanceof Error) {
       console.error('Errore nel recupero dell attrice', error)
-    }else{
+    } else {
       console.error('Errore sconosciuto', error)
     }
     return null
+  }
+}
+
+async function getAllActresses(): Promise<Actress[]> {
+  try {
+     const response = await fetch(`https://freetestapi.com/api/v1/actresses`)
+     if(!response.ok){
+      throw new Error(`Errore HTTP ${response.status}: ${response.statusText}`)
+     }
+     const dati: unknown = await response.json()
+     if(dati instanceof Array){
+      throw new Error('Non è Array')
+     }
+     const attriciValid: Actress[] = dati.filter(IsActress)
+     return attriciValid
+  } catch (error) {
+    if (error instanceof Error) {
+      console.error('Errore nel recupero delle attrici', error)
+    } else {
+      console.error('Errore sconosciuto', error)
+    }
+    return []
   }
 }
